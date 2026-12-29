@@ -197,12 +197,6 @@ body { min-height: 100vh; -webkit-font-smoothing: antialiased; }
 .ca-obs { white-space: normal !important; min-width: 260px; max-width: 520px; line-height: 1.45; }
 .ca-scroll-sm { max-height: 380px; }
 .ca-chip-lg { height: 36px; font-size: 14px; }
-.ca-chart.ca-short { min-height: 90px; }
-.ca-mapa { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
-.ca-mapa-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
-.ca-mapa-h b { font-family: var(--mono); font-size: 13px; }
-.ca-mapa-h span { font-size: 12px; color: var(--fg-3); }
-.ca-trecho .ca-hit:hover { fill: rgba(255,255,255,.08); }
 [data-dash-source-state=refreshing] { opacity: .5; }
 
 @keyframes ca-pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }

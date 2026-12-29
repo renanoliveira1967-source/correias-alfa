@@ -128,7 +128,8 @@
 })();
 
 </script>
-<link rel="stylesheet" href="assets/painel.css?v=20261119a">
+<link rel="stylesheet" href="assets/painel.css?v=20261229a">
+<link rel="stylesheet" href="assets/trechos.css?v=20261229a">
 <link rel="stylesheet" href="assets/relatorio.css?v=20261229a">
 </head>
 <body>
@@ -144,7 +145,6 @@
     <p class="ca-sub">Registros de <b data-draw="periodo-ini" data-source="base" data-field="data">—</b> a <b data-draw="periodo-fim" data-source="base" data-field="data">—</b>, com cada intervenção ligada ao cadastro e à condição atual da sua correia.</p>
     <p class="ca-take" id="resumo">Com os filtros atuais são <b data-draw="kpi" data-k="intervencoes" data-source="kpis" data-field="intervencoes" data-row="0">—</b> intervenções, e <b class="ca-hl" data-draw="kpi" data-k="pct_nao_planejadas" data-source="kpis" data-field="pct_nao_planejadas" data-row="0">—</b> delas foram não planejadas. Foram feitas <b data-draw="kpi" data-k="emendas">—</b> emendas e aplicados <b data-draw="kpi" data-k="metros_aplicados">—</b> m de correia. O equipamento com mais intervenções é <b data-draw="top-eq" data-source="filtrado">—</b>, e a correia mais trocada é <b data-draw="top-troca" data-source="trocas" data-field="equipamento" data-row="0">—</b>.</p>
     <dl class="ca-team" id="equipe">
-      <div><dt>Inspetor</dt><dd>Leonardo Caetano</dd></div>
       <div><dt>Supervisor</dt><dd>Gustavo Luiz</dd></div>
     </dl>
   </header>
@@ -317,10 +317,9 @@
     <div class="ca-sechead">
       <div>
         <h2>Mapa de trechos</h2>
-        <p class="ca-hint">Correias longas mapeadas emenda a emenda. Cada bloco é um trecho, do tamanho do seu comprimento; cada divisão entre blocos é uma emenda. Passe o mouse para ver os detalhes.</p>
       </div>
     </div>
-    <div class="ca-chart ca-short" data-draw="mapa" data-source="mapa"></div>
+    <div class="tp" data-draw="mapa" data-source="mapa"></div>
   </section>
 
   <section class="ca-panel ca-sec ca-rise" id="relatorios" style="--i:12">
@@ -445,6 +444,7 @@
       <li>Não planejadas são as intervenções com programação Corretiva ou Emergência.</li>
       <li>Metros aplicados soma o comprimento da correia inteira a cada Substituição (da especificação; sem ela, o comprimento TOTAL da condição atual) e os metros que entraram em cada Empalmo. No empalmo vale o "implementar ... m" das observações; sem ele, a soma dos trechos novos do mapa da correia. Sem nenhum dos dois, aparece como "sem metragem".</li>
       <li>Emendas: cada empalmo conta 2 emendas para ligar o trecho novo à correia velha, mais 1 para cada bobina emendada a outra (3 bobinas = 2 + 2 = 4). O número de bobinas vem do mapa de trechos; sem ele, conta 2 (o mínimo, marcado com *). Substituição conta 1 emenda por bobina (as de ligação entre bobinas mais a de fechamento; mínimo 1). Refazer emenda conta 1; reparos, true fix e grampo não contam. Quando o lançamento informa bobinas, metros ou emendas, valem os números informados.</li>
+      <li>Mapa de trechos: a situação vem do que a inspeção escreveu no centro, nas bordas, na emenda e nos reparos. Texto com “cabo exposto” fica em Cabo exposto; outra menção a cabo, em Cabo perdido ou rompido; qualquer outro defeito ou reparo pendente, em Outra avaria ou reparo.</li>
       <li>Situação atual, carcaça instalada, largura e responsável EuroChem vêm da aba de condição atual. Quando a condição não informa a carcaça, vale a da especificação.</li>
       <li>Atividades marcadas como Parada anual não têm horas lançadas e ficam fora da soma de horas.</li>
       <li>Dentro de um mesmo filtro, escolher mais de uma opção soma as opções. Filtros diferentes se combinam entre si. O número em cada botão mostra quantas intervenções ele traria com os outros filtros atuais.</li>
@@ -714,7 +714,6 @@ const progCor = (p) => PROG_COR[p] || 'var(--fg-3)';
 const FILTROS = ['planta', 'carc', 'sit', 'prog', 'mes', 'motivo', 'ativ', 'equip'];
 const COLS = {planta: 'planta', carc: 'tipo_carcaca', sit: 'situacao_atual', prog: 'programacao', mes: 'mes', motivo: 'motivo', ativ: 'atividade', equip: 'equipamento'};
 const SIT_COR = {'CRÍTICO': 'var(--c-emer)', REGULAR: 'var(--c-corr)', BOM: 'var(--c-teal)', 'SEM AVALIAÇÃO': 'var(--fg-3)'};
-const FAB_COR = {BORPAC: 'var(--c-teal)', MERCURIO: 'var(--c-prog)', METSO: 'var(--c-corr)', FLEXSTEEL: '#B48CFF'};
 const lista = (v) => Array.isArray(v) ? v.filter((x) => x !== '' && x != null) : (v ? [v] : []);
 const reduz = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 const DUR = () => reduz() ? 0 : 700;
@@ -1362,65 +1361,6 @@ tabela('cond-body', () => {
   });
 });
 
-/* Mapa de trechos: uma barra por correia, cada trecho proporcional ao comprimento; cada divisão é uma emenda */
-dash.draw('mapa', {
-  mount: (el) => ({k: null}),
-  update: (el, m) => {
-    const st = dash.data('mapa');
-    if (st.status !== 'ok') return;
-    const W = el.clientWidth || 600;
-    const k = W + '|' + lista(dash.params().equip).join(',') + '|' + st.data.map((x) => x.tag + x.emendas + x.metros).join(',');
-    if (k === m.k) return;
-    m.k = k;
-    el.replaceChildren();
-    if (!st.data.length) { vazio(el, 'Nenhuma correia com mapa de trechos nos filtros atuais. Hoje existem abas de trechos para 150TP004 e 220TP003.'); return; }
-    const tt = novaDica(el);
-    st.data.forEach((mp) => {
-      const box = document.createElement('div');
-      box.className = 'ca-mapa';
-      const h = document.createElement('div');
-      h.className = 'ca-mapa-h';
-      const b = document.createElement('b');
-      b.textContent = mp.tag;
-      const s = document.createElement('span');
-      s.textContent = `${nf.format(mp.trechos.length)} trechos · ${nf.format(mp.emendas)} emendas · ${nf1.format(mp.metros)} m` + (mp.problemas ? ` · ${nf.format(mp.problemas)} trechos com avaria` : '');
-      h.append(b, s);
-      box.appendChild(h);
-      el.appendChild(box);
-      const H = 34, total = mp.metros || 1;
-      const x = d3.scaleLinear().domain([0, total]).range([0, W]);
-      const svg = d3.select(box).append('svg').attr('width', '100%').attr('height', H + 8).attr('viewBox', `0 0 ${W} ${H + 8}`).attr('role', 'img')
-        .attr('aria-label', `Mapa de trechos da ${mp.tag}: ${mp.trechos.length} trechos e ${mp.emendas} emendas`);
-      let acc = 0;
-      const dados = mp.trechos.map((t) => { const o = Object.assign({x0: acc}, t); acc += t.comprimento || 0; return o; });
-      const g = svg.selectAll('g').data(dados).join('g').attr('class', 'ca-trecho');
-      g.append('rect').attr('x', (d) => x(d.x0)).attr('y', 6).attr('height', H - 6).attr('rx', 3)
-        .attr('width', (d) => Math.max(1, x(d.comprimento || 0) - 2)).style('fill', (d) => FAB_COR[d.fabricante] || 'var(--fg-3)').style('opacity', 0.85);
-      g.filter((d) => d.problema).append('rect').attr('x', (d) => x(d.x0)).attr('y', 0).attr('height', 3).attr('rx', 1.5)
-        .attr('width', (d) => Math.max(1, x(d.comprimento || 0) - 2)).style('fill', 'var(--c-emer)');
-      g.append('rect').attr('class', 'ca-hit').attr('x', (d) => x(d.x0)).attr('y', 0).attr('height', H + 8).attr('width', (d) => Math.max(1, x(d.comprimento || 0)))
-        .on('mousemove', (ev, d) => dica(el, tt, ev, [d.nome,
-          ['Comprimento', d.comprimento != null ? nf1.format(d.comprimento) + ' m' : '—'], ['Fabricante', cap(d.fabricante) + (d.classe ? ' ' + d.classe : ''), FAB_COR[d.fabricante]],
-          ['Instalado em', d.data_instalacao ? dataBR(d.data_instalacao) : 'não informado'], ['Espessura', d.espessura != null ? nf1.format(d.espessura) + ' mm' : '—'],
-          ['Largura medida', d.largura_medida != null ? d.largura_medida + '"' : '—'], ['Centro', d.centro.replace(/\s*\n\s*/g, ' · ') || '—'],
-          ['Emenda', d.emendas.replace(/\s*\n\s*/g, ' · ') || '—'], ['Bordas', d.bordas.replace(/\s*\n\s*/g, ' · ') || '—'], ['Reparos', (d.reparos + ' ' + d.situacao_reparos).replace(/\s*\n\s*/g, ' · ').trim() || '—']]))
-        .on('mouseleave', () => escondeDica(tt));
-    });
-    const fabs = Array.from(new Set(st.data.flatMap((mp) => mp.trechos.map((t) => t.fabricante))));
-    const leg = document.createElement('div');
-    leg.className = 'ca-legend';
-    fabs.concat(['__avaria']).forEach((f) => {
-      const sp = document.createElement('span');
-      const sw = document.createElement('i');
-      sw.className = 'ca-sw';
-      sw.style.background = f === '__avaria' ? 'var(--c-emer)' : (FAB_COR[f] || 'var(--fg-3)');
-      sp.append(sw, document.createTextNode(f === '__avaria' ? 'Trecho com avaria ou reparo pendente' : cap(f)));
-      leg.appendChild(sp);
-    });
-    el.appendChild(leg);
-  }
-});
-
 /* Pontos a conferir */
 dash.draw('alerta-resumo', (el) => {
   const st = dash.data('alertas');
@@ -1567,6 +1507,7 @@ tabela('relatorios', () => {
 document.getElementById('sync-btn').addEventListener('click', carregarRelatorios);
 carregarRelatorios();
 </script>
+<script src="assets/trechos.js?v=20261229a"></script>
 <script src="assets/relatorio.js?v=20261128a"></script>
 <script>dash.__iniciar();</script>
 </body>
