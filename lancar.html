@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400&display=swap">
-<link rel="stylesheet" href="assets/painel.css?v=20261229a">
+<link rel="stylesheet" href="assets/painel.css?v=20261229b">
 <style>
 :root { color-scheme: dark; --font-anthropic-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --font-anthropic-serif: "Source Serif 4", Georgia, serif; }
 html, body { margin: 0; background: #080A0F; }
@@ -23,10 +23,10 @@ body { min-height: 100vh; -webkit-font-smoothing: antialiased; }
 .lf-logo { height: 40px; width: auto; }
 .lf-top h1 { margin: 2px 0 0; font-family: var(--font-anthropic-serif); font-weight: 400; font-size: clamp(1.8rem, 6vw, 2.4rem); line-height: 1.05; }
 .lf-top .lf-tit { flex: 1; min-width: 0; }
-.lf-link { display: inline-flex; align-items: center; text-decoration: none; height: 34px; }
+.lf-link { display: inline-flex; align-items: center; text-decoration: none; }
 .lf-card { padding: 18px 16px; display: flex; flex-direction: column; gap: 16px; }
 .lf-card h2 { margin: 0; font-size: 17px; font-weight: 500; }
-.lf-sub { margin: -8px 0 0; font-size: 13px; color: var(--fg-3); }
+.lf-sub { margin: -8px 0 0; font-size: 14px; color: var(--fg-2); }
 .lf-campo { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .lf-campo > label, .lf-rot { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--fg-2); }
 .lf-rot b, .lf-campo > label b { color: var(--c-emer); font-weight: 600; }
@@ -35,7 +35,13 @@ textarea.lf-in { height: auto; min-height: 88px; padding: 10px 12px; line-height
 input[type=date].lf-in { padding-right: 8px; }
 .lf-linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
 .lf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.lf-chips .ca-chip { height: 40px; font-size: 14px; }
+.ca .lf-chips .ca-chip { height: 42px; padding: 0 15px; font-size: 15px; border-color: rgba(160,174,200,.34); background: rgba(160,174,200,.07); }
+.ca .lf-chips .ca-chip:hover { border-color: rgba(124,196,255,.7); }
+.ca .lf-chips .ca-chip[aria-pressed="true"] { color: #fff; border-color: var(--c-accent); background: rgba(124,196,255,.24); }
+.lf-in[type=file] { height: auto; padding: 8px !important; font-size: 15px; color: var(--fg-2); }
+.lf-in::file-selector-button { height: 38px; margin-right: 12px; padding: 0 16px; border-radius: 9px; border: 1px solid rgba(124,196,255,.6); background: rgba(124,196,255,.16); color: #fff; font: inherit; font-weight: 500; cursor: pointer; }
+.lf-in::file-selector-button:hover { background: rgba(124,196,255,.28); }
+#app { display: flex; flex-direction: column; gap: 14px; }
 .lf-erro { font-size: 12px; color: var(--c-emer); min-height: 0; }
 .lf-erro:empty { display: none; }
 .lf-info { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 13px; color: var(--fg-2); display: flex; flex-wrap: wrap; gap: 4px 14px; background: rgba(255,255,255,.02); }
@@ -48,11 +54,13 @@ input[type=date].lf-in { padding-right: 8px; }
 .lf-check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--fg-2); cursor: pointer; }
 .lf-check input { width: 20px; height: 20px; accent-color: var(--c-accent); }
 .lf-acoes { position: sticky; bottom: 0; z-index: 5; display: flex; gap: 10px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, rgba(8,10,15,0), rgba(8,10,15,.92) 30%); }
-.lf-btn { flex: 1; height: 50px; border-radius: 12px; border: 0; background: var(--c-accent); color: #04121F; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; transition: filter .2s, transform .1s; }
-.lf-btn:hover { filter: brightness(1.08); }
-.lf-btn:active { transform: scale(.99); }
-.lf-btn:disabled { opacity: .45; cursor: default; }
-.lf-btn.lf-sec { flex: 0 0 auto; padding: 0 18px; background: rgba(255,255,255,.06); color: var(--fg); border: 1px solid var(--line-2); }
+.ca .lf-btn { flex: 1; min-height: 52px; padding: 0 20px; border-radius: 12px; border: 0; background: linear-gradient(180deg, #A6D8FF, #6DBBFF); color: #04121F; font-size: 17px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 0 rgba(255,255,255,.45) inset, 0 12px 28px -12px rgba(124,196,255,.8); transition: background .2s, box-shadow .2s, transform .12s; }
+.ca .lf-campo > .lf-btn { flex: none; margin-top: 6px; }
+.ca .lf-btn:hover:not(:disabled) { background: linear-gradient(180deg, #BDE2FF, #86C8FF); box-shadow: 0 1px 0 rgba(255,255,255,.5) inset, 0 16px 34px -12px rgba(124,196,255,1); }
+.ca .lf-btn:active:not(:disabled) { transform: scale(.985); }
+.ca .lf-btn:disabled { opacity: .5; cursor: default; }
+.ca .lf-btn.lf-sec { flex: 0 0 auto; background: rgba(160,174,200,.12); color: var(--fg); border: 1px solid rgba(160,174,200,.4); box-shadow: none; }
+.ca .lf-btn.lf-sec:hover { background: rgba(124,196,255,.16); border-color: rgba(124,196,255,.7); box-shadow: none; }
 .lf-revisao { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--line-2); border-radius: 14px; overflow: hidden; }
 .lf-revisao div { display: grid; grid-template-columns: 150px 1fr; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
 .lf-revisao div:last-child { border-bottom: 0; }
@@ -60,7 +68,7 @@ input[type=date].lf-in { padding-right: 8px; }
 .lf-quem { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--fg-2); }
 .lf-quem b { color: var(--fg); }
 .lf-tabs { display: flex; width: 100%; }
-.lf-tabs button { flex: 1; height: 38px; font-size: 14px; }
+.lf-tabs button { flex: 1; height: 42px; font-size: 15px; }
 .lf-aviso { border: 1px solid rgba(255,181,71,.4); background: rgba(255,181,71,.08); color: var(--c-corr); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
 .lf-hist ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .lf-hist li { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--fg-2); border-bottom: 1px solid var(--line); padding: 8px 0; }
@@ -77,10 +85,10 @@ input[type=date].lf-in { padding-right: 8px; }
 .lf-toast.lf-show { opacity: 1; transform: translate(-50%, 0); }
 .lf-toast.lf-ok { border-color: rgba(57,213,184,.6); }
 .lf-toast.lf-falha { border-color: rgba(255,92,122,.7); }
-.ca-chip[data-cor="CRÍTICO"][aria-pressed="true"] { border-color: var(--c-emer); background: rgba(255,92,122,.14); box-shadow: 0 0 0 3px rgba(255,92,122,.12); }
-.ca-chip[data-cor="REGULAR"][aria-pressed="true"] { border-color: var(--c-corr); background: rgba(255,181,71,.14); box-shadow: 0 0 0 3px rgba(255,181,71,.12); }
-.ca-chip[data-cor="BOM"][aria-pressed="true"] { border-color: var(--c-teal); background: rgba(57,213,184,.14); box-shadow: 0 0 0 3px rgba(57,213,184,.12); }
-@media (max-width: 480px) { .lf-revisao div { grid-template-columns: 1fr; gap: 2px; } .lf-logo { height: 32px; } }
+.ca .lf-chips .ca-chip[data-cor="CRÍTICO"][aria-pressed="true"] { border-color: var(--c-emer); background: rgba(255,92,122,.14); box-shadow: 0 0 0 3px rgba(255,92,122,.12); }
+.ca .lf-chips .ca-chip[data-cor="REGULAR"][aria-pressed="true"] { border-color: var(--c-corr); background: rgba(255,181,71,.14); box-shadow: 0 0 0 3px rgba(255,181,71,.12); }
+.ca .lf-chips .ca-chip[data-cor="BOM"][aria-pressed="true"] { border-color: var(--c-teal); background: rgba(57,213,184,.14); box-shadow: 0 0 0 3px rgba(57,213,184,.12); }
+@media (max-width: 480px) { .ca .lf-tabs { flex-wrap: nowrap; } .ca .lf-tabs button { flex: 1 1 auto; padding: 0 6px; font-size: 14px; } .lf-revisao div { grid-template-columns: 1fr; gap: 2px; } .lf-logo { height: 32px; } }
 </style>
 </head>
 <body>
@@ -209,7 +217,7 @@ input[type=date].lf-in { padding-right: 8px; }
       <div class="lf-info" id="r-info"></div>
       <div class="lf-campo"><span class="lf-rot">Tipo <b>*</b></span><div class="lf-chips" id="r-tipo" data-opcoes="FICHA DE EMENDA|RELATÓRIO DE EMENDA|RELATÓRIO DE INSPEÇÃO|OUTRO"></div><div class="lf-erro" data-erro="tipo"></div></div>
       <div class="lf-campo"><label for="r-desc">Descrição curta</label><input class="ca-input lf-in" id="r-desc" maxlength="40" placeholder="ex.: emenda 03, emenda a quente"></div>
-      <div class="lf-campo"><label for="r-arq">Arquivo PDF <b>*</b></label><input class="ca-input lf-in" id="r-arq" type="file" accept="application/pdf,.pdf" style="padding-top:10px"><div class="lf-erro" data-erro="arq"></div></div>
+      <div class="lf-campo"><label for="r-arq">Arquivo PDF <b>*</b></label><input class="ca-input lf-in" id="r-arq" type="file" accept="application/pdf,.pdf"><div class="lf-erro" data-erro="arq"></div></div>
       <div class="lf-acoes"><button type="submit" class="lf-btn">Revisar</button></div>
     </form>
 
