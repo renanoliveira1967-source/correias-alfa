@@ -98,5 +98,8 @@
   body.rp-imprimindo .rp-wrap { overflow: visible; }
   body.rp-imprimindo .rp-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   body.rp-imprimindo .rp-grid2 { grid-template-columns: 1fr 1fr; }
+  /* título, nota e legenda ficam na mesma página do gráfico ou da tabela que apresentam */
+  .rp-sec h3, .rp-sec .rp-note, .rp-leg { break-after: avoid; page-break-after: avoid; }
+  .rp-chart, .rp-chart svg { break-inside: avoid; page-break-inside: avoid; }
   body.rp-imprimindo .rp-quebra { break-before: page; page-break-before: always; }
 }
