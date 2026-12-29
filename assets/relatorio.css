@@ -1,0 +1,102 @@
+/* ===== Relatório: prévia na tela + impressão / PDF ===== */
+.rp-ov { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: rgba(5,7,11,.86); backdrop-filter: blur(6px); }
+.rp-ov[hidden] { display: none !important; }
+.rp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 16px; background: #0E121A; border-bottom: 1px solid rgba(160,174,200,.22); color: #EDF1F7; font: 13px/1.4 "Inter", system-ui, sans-serif; }
+.rp-bar h2 { margin: 0 8px 0 0; font-size: 14px; font-weight: 600; }
+.rp-bar .rp-sp { flex: 1 1 auto; }
+.rp-secs { position: relative; }
+.rp-secs > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid rgba(160,174,200,.22); color: #A3ADBF; font-size: 12px; }
+.rp-secs > summary::-webkit-details-marker { display: none; }
+.rp-secs > summary::after { content: "▾"; margin-left: 8px; font-size: 10px; }
+.rp-secs[open] > summary { color: #EDF1F7; border-color: #7CC4FF; }
+.rp-secs-box { position: absolute; top: 38px; left: 0; z-index: 2; min-width: 250px; padding: 8px; border-radius: 12px; background: #151B26; border: 1px solid rgba(160,174,200,.22); box-shadow: 0 18px 40px -12px rgba(0,0,0,.7); }
+.rp-secs-box label { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 8px; cursor: pointer; color: #EDF1F7; font-size: 13px; }
+.rp-secs-box label:hover { background: rgba(255,255,255,.05); }
+.rp-secs-box input { accent-color: #7CC4FF; width: 16px; height: 16px; }
+.rp-btn { height: 32px; padding: 0 14px; border-radius: 8px; border: 1px solid rgba(160,174,200,.22); background: transparent; color: #EDF1F7; cursor: pointer; font: inherit; font-size: 13px; white-space: nowrap; }
+.rp-btn:hover:not(:disabled) { background: rgba(255,255,255,.06); }
+.rp-btn:disabled { opacity: .5; cursor: default; }
+.rp-btn.rp-pri { background: #7CC4FF; border-color: #7CC4FF; color: #08101C; font-weight: 600; }
+.rp-btn.rp-pri:hover:not(:disabled) { background: #9AD2FF; }
+.rp-msg { width: 100%; font-size: 12px; color: #FFB547; }
+.rp-msg:empty { display: none; }
+.rp-scroll { flex: 1 1 auto; overflow: auto; padding: 24px 16px 48px; -webkit-overflow-scrolling: touch; }
+
+/* a folha */
+.rp-doc { --rp-ink: #1A1F29; --rp-2: #4A5465; --rp-3: #7A8496; --rp-line: #DDE2EA; --rp-soft: #F3F5F8; --rp-acc: #1F6FD1;
+  max-width: 1080px; margin: 0 auto; padding: 0 0 28px; background: #fff; color: var(--rp-ink); border-radius: 6px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.6);
+  font: 12px/1.45 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
+.rp-doc * { box-sizing: border-box; }
+.rp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding: 20px 28px; background: #0E121A; color: #EDF1F7; border-radius: 6px 6px 0 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.rp-head img { display: block; height: 52px; width: auto; }
+.rp-head .rp-cli { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; font-size: 11px; color: #A3ADBF; }
+.rp-head .rp-cli img { height: 26px; }
+.rp-head .rp-cli b { color: #EDF1F7; font-weight: 500; }
+.rp-body { padding: 22px 28px 0; }
+.rp-title { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+.rp-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px 24px; margin: 12px 0 0; padding: 12px 14px; border-radius: 8px; background: var(--rp-soft); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.rp-meta div { display: flex; flex-direction: column; }
+.rp-meta dt { font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--rp-3); }
+.rp-meta dd { margin: 0; color: var(--rp-ink); }
+.rp-meta .rp-wide { grid-column: 1 / -1; }
+.rp-sec { margin-top: 22px; }
+.rp-sec[hidden] { display: none; }
+.rp-sec h3 { margin: 0 0 4px; padding-bottom: 6px; border-bottom: 2px solid var(--rp-ink); font-size: 14px; font-weight: 600; break-after: avoid; page-break-after: avoid; }
+.rp-sec .rp-note { margin: 4px 0 8px; color: var(--rp-2); font-size: 11px; }
+.rp-take { margin: 10px 0 0; font-size: 13px; color: var(--rp-2); max-width: 90ch; }
+.rp-take b { color: var(--rp-ink); font-weight: 600; }
+.rp-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.rp-kpi { padding: 10px 12px; border: 1px solid var(--rp-line); border-radius: 8px; break-inside: avoid; }
+.rp-kpi span { display: block; font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--rp-3); }
+.rp-kpi b { display: block; margin: 2px 0; font-size: 20px; font-weight: 600; }
+.rp-kpi small { display: block; color: var(--rp-2); font-size: 10.5px; }
+.rp-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+.rp-wrap { overflow-x: auto; }
+.rp-t { width: 100%; border-collapse: collapse; margin-top: 6px; }
+.rp-t th { text-align: left; font-size: 9.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--rp-2); padding: 6px 8px; border-bottom: 1px solid var(--rp-ink); white-space: nowrap; }
+.rp-t td { padding: 5px 8px; border-bottom: 1px solid var(--rp-line); vertical-align: top; }
+.rp-t tr { break-inside: avoid; page-break-inside: avoid; }
+.rp-t tbody tr:nth-child(even) td { background: #FAFBFC; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.rp-t .n { text-align: right; white-space: nowrap; }
+.rp-t .c { font-family: ui-monospace, Consolas, monospace; font-size: 11px; white-space: nowrap; }
+.rp-t .m { color: var(--rp-3); }
+.rp-t .o { min-width: 220px; color: var(--rp-2); font-size: 11px; }
+.rp-t tfoot td { font-weight: 600; border-top: 1px solid var(--rp-ink); border-bottom: 0; }
+.rp-sit { font-weight: 600; white-space: nowrap; }
+.rp-bar-c { position: relative; min-width: 110px; }
+.rp-bar-c i { position: absolute; left: 8px; bottom: 3px; height: 3px; border-radius: 2px; background: var(--rp-acc); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.rp-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 2px; font-size: 11px; color: var(--rp-2); }
+.rp-leg i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; vertical-align: -1px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.rp-chart svg { display: block; width: 100%; height: auto; }
+.rp-chart text { font: 10px "Inter", system-ui, sans-serif; fill: var(--rp-2); }
+.rp-chart .rp-v { fill: var(--rp-ink); font-weight: 600; }
+.rp-empty { padding: 10px 0; color: var(--rp-3); }
+.rp-foot { margin: 26px 28px 0; padding-top: 10px; border-top: 1px solid var(--rp-line); color: var(--rp-3); font-size: 10.5px; }
+
+@media (max-width: 720px) {
+  .rp-scroll { padding: 12px 0 40px; }
+  .rp-doc { border-radius: 0; }
+  .rp-head, .rp-body { padding-left: 16px; padding-right: 16px; }
+  .rp-foot { margin-left: 16px; margin-right: 16px; }
+  .rp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rp-grid2 { grid-template-columns: 1fr; }
+  .rp-bar .rp-sp { display: none; }
+}
+
+/* ===== Impressão: só a folha do relatório ===== */
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  html, body { background: #fff !important; overflow: visible !important; height: auto !important; }
+  body.rp-imprimindo > *:not(#ca-rel) { display: none !important; }
+  body.rp-imprimindo #ca-rel { position: static; display: block; background: none; backdrop-filter: none; }
+  body.rp-imprimindo .rp-bar { display: none !important; }
+  body.rp-imprimindo .rp-scroll { overflow: visible; padding: 0; }
+  body.rp-imprimindo .rp-doc { max-width: none; margin: 0; box-shadow: none; border-radius: 0; font-size: 10.5px; }
+  body.rp-imprimindo .rp-head { border-radius: 0; }
+  body.rp-imprimindo .rp-body { padding: 16px 0 0; }
+  body.rp-imprimindo .rp-foot { margin: 20px 0 0; }
+  body.rp-imprimindo .rp-wrap { overflow: visible; }
+  body.rp-imprimindo .rp-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  body.rp-imprimindo .rp-grid2 { grid-template-columns: 1fr 1fr; }
+  body.rp-imprimindo .rp-quebra { break-before: page; page-break-before: always; }
+}
